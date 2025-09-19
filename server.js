@@ -101,8 +101,23 @@ app.get("/debug", (req, res) => {
     });
 });
 
+// Basic test route
+app.get("/test", (req, res) => {
+    res.send("Server is working!");
+});
+
 // Serve HTML
 app.get("/", (req, res) => {
+    try {
+        res.sendFile(path.join(__dirname, 'public', 'index.html'));
+    } catch (error) {
+        console.error('Error serving HTML:', error);
+        res.status(500).send('Error loading page');
+    }
+});
+
+// Catch-all route for SPA
+app.get("*", (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
