@@ -84,7 +84,20 @@ app.get("/health", (req, res) => {
         status: "OK", 
         timestamp: new Date().toISOString(),
         uptime: process.uptime(),
-        environment: process.env.NODE_ENV || 'development'
+        environment: process.env.NODE_ENV || 'development',
+        port: process.env.PORT || 3000
+    });
+});
+
+// Debug endpoint
+app.get("/debug", (req, res) => {
+    res.status(200).json({
+        message: "Server is running!",
+        timestamp: new Date().toISOString(),
+        port: process.env.PORT || 3000,
+        nodeEnv: process.env.NODE_ENV || 'development',
+        mongodbUri: process.env.MONGODB_URI ? 'Set' : 'Not set',
+        jwtSecret: process.env.JWT_SECRET ? 'Set' : 'Not set'
     });
 });
 
@@ -385,8 +398,16 @@ io.on("connection", async (socket) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
+
+// Add error handling
+server.on('error', (err) => {
+    console.error('Server error:', err);
+});
+
+// Start server
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Server listening at port ${PORT}`);
     console.log(`🌐 Open http://localhost:${PORT} in your browser`);
     console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`🔗 Server running on: 0.0.0.0:${PORT}`);
 });
